@@ -73,6 +73,8 @@ improving. Newest first. No font data, names of unreleased typefaces, or local p
 - Kerning work happens on the working copy only, one typeface at a time. Other fonts
   that happen to be open are not touched.
 - An italic is built as a new master in the same file, after the upright kerning is done.
+- P before the r group (r, n, u, m, i and their accented forms) was tightened to -50
+  after the designer saw it in a proof. V before e with caron at -70 was confirmed.
 
 ### How the kerning pass went (order that worked)
 
@@ -129,3 +131,11 @@ improving. Newest first. No font data, names of unreleased typefaces, or local p
 - Saving can silently drop an empty path from a glyph. It shows up in the diff as one
   extra changed glyph; check it and move on.
 - Sidebearing reads and writes are not available through this MCP version on Glyphs 3.
+
+### Working with more than one writer
+
+- One writer per font file at a time. Before `font.save()`, check that the document has
+  no changes you did not make: compare masters, axes and glyph count with your last
+  read. A save also writes the other writer's unsaved work to disk.
+- A hold message can arrive after the write. A hand-over between writers needs an
+  explicit "done" and "go" in both directions before either one saves.
