@@ -3,6 +3,67 @@
 A running log of what real sessions taught us, so the rules and the tools can keep
 improving. Newest first. No font data, names of unreleased typefaces, or local paths.
 
+## 2026-12-12: italic as a second master on a slab serif (Glyphs 3.5, Glyphs MCP 1.11)
+
+### Decisions by the designer
+
+- Slant angle 11 degrees. 8 read as too close to the upright, 14 made the slabs fall over.
+- First italic is a corrected oblique (slanted, then curves rebalanced), not a redrawn
+  cursive. Cursive letters can follow later as their own draft.
+
+### How the pass went (order that worked)
+
+1. Render one line at several angles from the saved file and let the designer pick.
+2. Build the whole construction offline first (override layers in memory, proof image),
+   so the pilot needs no write to the font at all.
+3. Add the axis, then append the master, then set its axis values. Setting axis values
+   on a master that is not in the font yet raises an error.
+4. Copy every upright layer into the new master, then transform.
+5. Check every glyph by comparing the bounds of the italic layer with the bounds of the
+   upright outline run through the same shear. This caught every component problem.
+6. Copy kerning pair by pair, save a copy with `makeCopy=True`, verify the copy, and only
+   then save the working file.
+
+### Recipe: corrected oblique
+
+- Shear about half the x-height, so sidebearings stay balanced and widths can stay.
+- On smooth nodes that sit between two curves, rotate both handles clockwise by about
+  0.75 * angle / 2, with the shear reduced by the same amount so vertical handles still
+  lean by the full angle. Rounds lose the stretched look of a raw slant. 1.5 was too
+  much: the tops grow a bump.
+- Nodes next to a straight segment get the plain shear, so stems and serifs stay straight.
+- Shear anchors too; accents built with anchors then land correctly by themselves.
+
+### Components in a slanted master
+
+- A component with plain offset needs x += y_offset * tan(angle).
+- A mirrored, flipped or rotated component needs S * A * S^-1. Glyphs stores that as
+  scale plus slant and holds it well for mirrors, flips and 180 degree turns.
+- Glyphs cannot hold it for non-uniform scale or for turns near 90 degrees (the values
+  read back wrong). Decompose those glyphs in the italic master and shear the outline.
+- `automaticAlignment` reads True on components that are not really anchor-aligned
+  (colon, periodcentered, mirrored letters). Do not use it to decide what to skip; use
+  the bounds check.
+
+### Tool changes and gaps
+
+- `tybota` now reads component `slant` and can open any master (`Font(path, master=1)`).
+- `tybota diff` reports every glyph as changed when a master is added. It should compare
+  per master and say "new layer" separately.
+- An `italic` preview command (angles row, raw against corrected) would replace the local
+  script.
+- The plug-in's own italic preview refused to run without horizontal and vertical stem
+  metrics in the master, and gave no detail. Measure and set stems early.
+
+### Quirks
+
+- When two sessions drive the same open document, a `font.save()` from one writes the
+  other's half-finished work. One writer at a time, and say when you are done.
+- A missing kerning pair reads as None on a freshly added master, and as a huge number
+  on the old one. Test for both.
+- Saving a copy into another folder rewrites the relative path of a background image;
+  it shows up as one changed glyph in a strict comparison.
+
 ## 2026-12-12: kerning first pass on a serif text face (Glyphs 3.5, Glyphs MCP 1.11)
 
 ### Decisions by the designer
