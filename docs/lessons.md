@@ -3,6 +3,44 @@
 A running log of what real sessions taught us, so the rules and the tools can keep
 improving. Newest first. No font data, names of unreleased typefaces, or local paths.
 
+## 2026-12-15: nodes on extremes in a slanted master
+
+### Decision by the designer
+
+- Every glyph needs its nodes on the extremes (horizontal and vertical tangents). The
+  designer showed it on the italic c by moving the existing nodes onto the extremes, not
+  by adding new ones.
+
+### Why slanting breaks it
+
+- A shear keeps nodes where they were, but the extremes of a slanted curve move away from
+  them. The handle rotation of the corrected oblique makes it a little better, not right.
+- Short vertical flats in the upright (a straight piece between two curves at the side of
+  o, D, Q) become slanted lines with the extreme just next to them.
+- Arches that met a vertical stem at an extreme (n, m, h) now reach their extreme before
+  the slanted stem.
+
+### Recipe that worked (`tybota extremes`, `tools/tybota/extremes.py`)
+
+1. Smooth node between two curves, near the extreme, and not itself on another extreme:
+   move it onto the extreme. Split the far curve exactly, refit the near one with fixed
+   tangents (least squares). Accept if the outline moves at most 1.5 units.
+2. Slanted flat (short line between two smooth curve nodes): replace the two nodes with
+   one on the extreme, refit, accept up to 3 units.
+3. Otherwise add a node at the extreme (exact split), but not for extremes under 3 units:
+   those are mostly slanted serif brackets, where a node would only clutter a tiny curve.
+4. Round, keeping the handles of extreme nodes exactly horizontal or vertical, and run
+   again until nothing is left (some fixes only appear after rounding).
+5. Check: re-run the audit, and measure the largest distance between old and new outlines.
+
+### Notes
+
+- Run it on the italic after the slant, before any spacing or kerning work.
+- Adding or merging nodes makes the italic incompatible with the upright. Fine for a
+  static italic; a variable slant axis would need the same nodes in both masters.
+- `tybota extremes` reports and previews only. Applying is a script step with old values
+  checked first, like every other write.
+
 ## 2026-12-15: a redrawn letter into an existing italic master
 
 ### Decisions by the designer
