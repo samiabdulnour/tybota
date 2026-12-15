@@ -10,6 +10,9 @@ improving. Newest first. No font data, names of unreleased typefaces, or local p
 - Every glyph needs its nodes on the extremes (horizontal and vertical tangents). The
   designer showed it on the italic c by moving the existing nodes onto the extremes, not
   by adding new ones.
+- Extremes under 3 units on slanted serif brackets stay without nodes.
+- The upright gets the same treatment: the designer's own drawing also had bowls and
+  arches drawn with fewer nodes than the extremes need (here 61 glyphs).
 
 ### Why slanting breaks it
 
