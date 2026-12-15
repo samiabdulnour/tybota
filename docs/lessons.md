@@ -3,6 +3,36 @@
 A running log of what real sessions taught us, so the rules and the tools can keep
 improving. Newest first. No font data, names of unreleased typefaces, or local paths.
 
+## 2026-12-15: a redrawn letter into an existing italic master
+
+### Decisions by the designer
+
+- The italic gets a single-storey a. The designer drew it upright, and it was slanted
+  with the same 11 degree corrected-oblique maths as the rest of the italic, so it
+  matches. The alternate a and a redrawn v were slanted the same way.
+- The italic a takes the width of the new drawing; the upright a keeps its own.
+
+### What held up
+
+- Re-running the stored recipe (shear about half the x-height, handle rotation on smooth
+  nodes between curves) on one new drawing gives a letter that sits with the rest. Keep
+  the recipe as code next to the font, not only as prose.
+- Anchors: check whether the designer's layer already has italic anchor positions before
+  shearing them. Here they did, so only the outlines were sheared.
+- Accented letters built from components followed the new base letter with no extra work.
+- Verify the result against the maths (largest point deviation, here under half a unit),
+  then compare the saved file with the snapshot from before. Only the intended glyphs and
+  the designer's own unsaved drawings should differ.
+
+### Coordination
+
+- Two threads were briefly asked to do the same edit. One had already changed the open
+  document before its stop arrived. Before any write, read what changed since the last
+  save (glyph `lastChange`, the autosave file) and find out who made each change.
+- Saving writes the designer's own unsaved drawings too. Ask before saving, and say so.
+- Glyphs may recompute stem hints in other glyphs on its own; that shows up in a strict
+  diff and is harmless.
+
 ## 2026-12-12: italic as a second master on a slab serif (Glyphs 3.5, Glyphs MCP 1.11)
 
 ### Decisions by the designer
