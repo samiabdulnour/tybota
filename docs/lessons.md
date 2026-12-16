@@ -3,6 +3,35 @@
 A running log of what real sessions taught us, so the rules and the tools can keep
 improving. Newest first. No font data, names of unreleased typefaces, or local paths.
 
+## 2026-12-17: putting every width on a unit grid (Unitizer)
+
+### Decision by the designer
+
+- Unit of 10 (in 1000 units per em), set as `unitizerUnit` on every master so the
+  Unitizer reporter shows the guides. Every exported width is a multiple of it.
+- Rounding goes to the nearest multiple, and the change is split between both sidebearings.
+
+### What went wrong first, and the order that worked
+
+- Metrics keys can be stale. Syncing them in a script moved some glyphs by up to 90
+  units, because the designer had spaced by hand after the keys were set. Measure how far
+  the keys are out of step before syncing anything; here the keys were left alone.
+- Glyphs does not update the width of automatically aligned composites from a script.
+  `layer.alignComponents()` fixes the plain ones. Composites whose component order or
+  mixing with paths is unusual still do not follow: switch automatic alignment off for
+  those components, keeping their transform, and set the width yourself.
+- When a base glyph moves, every component that is not auto-aligned moves with it. Shift
+  the component back by the base's shift run through the component's matrix.
+- Restoring layers from a snapshot opened with `GSFont(path)` is a reliable undo inside
+  a session.
+
+### Check that held up
+
+- Per layer, compare every shape with the snapshot: all shapes must have moved by the same
+  horizontal amount and not at all vertically. Every width must be a multiple of the unit.
+  Kerning must be unchanged.
+- Scaled or rotated components can be left out of line by up to 1 unit; say so.
+
 ## 2026-12-15: nodes on extremes in a slanted master
 
 ### Decision by the designer
