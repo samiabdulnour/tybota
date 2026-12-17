@@ -98,9 +98,11 @@ def xform(comp):
     sx, sy = comp.get("scale", (1, 1))
     ang = math.radians(comp.get("angle", 0))
     ca, sa = math.cos(ang), math.sin(ang)
+    kx, ky = (math.tan(math.radians(v)) for v in comp.get("slant", (0, 0)))
 
     def f(p):
         x, y = p[0] * sx, p[1] * sy
+        x, y = x + y * kx, y + x * ky
         return (x * ca - y * sa + px, x * sa + y * ca + py)
 
     return f
@@ -150,12 +152,12 @@ def runs(pls, lo, hi, axis=1, step=2.0, minlen=60, maxw=260):
 
 
 class Font:
-    def __init__(self, path):
+    def __init__(self, path, master=0):
         self.path = path
         self.F = plist.load(path)
         if self.F.get(".formatVersion") != 3:
             raise ValueError("Only Glyphs format version 3 files are supported (save from Glyphs 3 or 4)")
-        self.master = self.F["fontMaster"][0]
+        self.master = self.F["fontMaster"][master]
         self.mid = self.master["id"]
         self.G = collections.OrderedDict((g["glyphname"], g) for g in self.F["glyphs"])
         self.override = {}

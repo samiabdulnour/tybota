@@ -1,8 +1,8 @@
-"""Command line: audit, proof, diff, brackets. Every command only reads font files."""
+"""Command line: audit, proof, diff, brackets, extremes. Every command only reads font files."""
 import argparse
 import sys
 
-from . import audit, brackets, diff, raster
+from . import audit, brackets, diff, extremes, raster
 from .font import Font
 
 
@@ -33,6 +33,10 @@ def main(argv=None):
     p.add_argument("--text", action="append", help="lines to show; default is a short sample")
     p.add_argument("--out", default="brackets.png")
     p.add_argument("--scale", type=float, default=0.2)
+
+    p = sub.add_parser("extremes", help="list missing extremes and how each would be fixed")
+    p.add_argument("font")
+    p.add_argument("--master", type=int, default=0, help="master index, 0 is the first")
 
     args = ap.parse_args(argv)
 
@@ -72,6 +76,15 @@ def main(argv=None):
                 rows.append([(f, n) for n in names])
         raster.proof(rows, args.out, scale=args.scale)
         print(f"{sum(done.values())} corners in {len(done)} glyphs would be bracketed. Preview written to {args.out}")
+
+    elif args.cmd == "extremes":
+        rep = extremes.report(Font(args.font, master=args.master))
+        counts = {}
+        for name, items in rep.items():
+            for action, ax, over in items:
+                counts[action] = counts.get(action, 0) + 1
+            print(name + ":", ", ".join(f"{a} {ax} {o}" for a, ax, o in items))
+        print("Total:", ", ".join(f"{v} {k}" for k, v in sorted(counts.items())) or "nothing missing")
     return 0
 
 
