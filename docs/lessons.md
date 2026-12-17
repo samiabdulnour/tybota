@@ -70,6 +70,10 @@ improving. Newest first. No font data, names of unreleased typefaces, or local p
 - Run it on the italic after the slant, before any spacing or kerning work.
 - Adding or merging nodes makes the italic incompatible with the upright. Fine for a
   static italic; a variable slant axis would need the same nodes in both masters.
+- When the designer does not need upright and italic to interpolate, turn off the font
+  custom parameter "Enforce Compatibility Check" (Font Info > Font). That removes the red
+  incompatibility triangles in the font view. Only valid while every exported instance
+  sits exactly on a master.
 - `tybota extremes` reports and previews only. Applying is a script step with old values
   checked first, like every other write.
 
